@@ -1,0 +1,3 @@
+// Unieke naam van TruckNav bij Apple. Alleen kleine letters, cijfers en punten.
+// Is de naam al in gebruik op jouw Apple ID, verander dan het laatste stuk.
+PRODUCT_BUNDLE_IDENTIFIER = nl.foxylouise.trucknav
