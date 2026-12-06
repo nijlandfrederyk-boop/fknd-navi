@@ -123,11 +123,12 @@ public struct RouteMotion: Equatable, Sendable {
         return snapshot()
     }
 
-    /// One critically damped step. Exposed so tests can show a correction is not a jump.
-    public static func damp(value: Double, rate: Double, target: Double, dt: TimeInterval, omega: Double = omega) -> (Double, Double) {
+    /// One critically damped step. `targetRate` is feed-forward velocity so a steady
+    /// speed stays on the dead-reckoned position. Exposed so tests can show a correction is not a jump.
+    public static func damp(value: Double, rate: Double, target: Double, dt: TimeInterval, omega: Double = omega, targetRate: Double = 0) -> (Double, Double) {
         guard dt > 0 else { return (value, rate) }
         let error = target - value
-        let nextRate = rate + (omega * omega * error - 2 * omega * rate) * dt
+        let nextRate = rate + (omega * omega * error + 2 * omega * (targetRate - rate)) * dt
         return (value + nextRate * dt, nextRate)
     }
 
@@ -138,7 +139,7 @@ public struct RouteMotion: Equatable, Sendable {
     }
 
     private mutating func stepAlong(toward ideal: Double, dt: TimeInterval) {
-        let stepped = Self.damp(value: alongMeters, rate: alongRate, target: ideal, dt: dt)
+        let stepped = Self.damp(value: alongMeters, rate: alongRate, target: ideal, dt: dt, targetRate: speedMps)
         alongMeters = stepped.0
         alongRate = stepped.1
     }
